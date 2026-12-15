@@ -128,9 +128,10 @@ ansible-playbook --syntax-check -i inventories/examples/linux.example.yml playbo
 ansible-playbook --syntax-check -i inventories/examples/linux.example.yml playbooks/connectivity/linux.yml
 ansible-playbook --syntax-check -i inventories/examples/windows.example.yml playbooks/services/windows_status.yml
 ansible-playbook --syntax-check -i inventories/examples/windows.example.yml playbooks/connectivity/windows.yml
+ansible-playbook -i localhost, -c local tests/integration/linux_role.yml
 ```
 
-CI performs linting and syntax checks only. It does not prove RHEL or Windows compatibility; those require approved test hosts.
+CI performs linting, syntax checks, and safe Linux role behavior tests. It does not prove RHEL or Windows compatibility; those require approved test hosts.
 
 ## Documentation
 

@@ -1,0 +1,40 @@
+---
+- name: Test Linux service discovery behavior
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  tasks:
+    - name: Discover a deliberately missing service
+      ansible.builtin.include_role:
+        name: linux_service
+      vars:
+        linux_service_operation: status
+        linux_service_name: __middleware_ops_missing_service__
+        linux_service_target_environment: test
+        linux_service_change_reference: local-test
+
+    - name: Verify missing service result
+      ansible.builtin.assert:
+        that:
+          - linux_service_result.operation == 'status'
+          - linux_service_result.requested_service == '__middleware_ops_missing_service__'
+          - linux_service_result.current_status == 'not_found'
+          - linux_service_result.result == 'not_found'
+          - linux_service_result.services | length == 0
+
+    - name: Verify unsupported operation fails safely
+      block:
+        - name: Request unsupported operation
+          ansible.builtin.include_role:
+            name: linux_service
+          vars:
+            linux_service_operation: restart
+
+        - name: Fail when unsupported operation was accepted
+          ansible.builtin.fail:
+            msg: Unsupported operation was unexpectedly accepted.
+      rescue:
+        - name: Verify unsupported operation failure
+          ansible.builtin.assert:
+            that:
+              - "'Unsupported operation' in ansible_failed_result.msg"

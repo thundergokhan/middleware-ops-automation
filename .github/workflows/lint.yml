@@ -57,3 +57,10 @@ jobs:
           ansible-playbook --syntax-check
           -i inventories/examples/windows.example.yml
           playbooks/connectivity/windows.yml
+
+      - name: Test Linux service discovery behavior
+        run: >-
+          ansible-playbook
+          -i localhost,
+          -c local
+          tests/integration/linux_role.yml

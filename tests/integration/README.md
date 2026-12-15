@@ -2,6 +2,14 @@
 
 Integration tests require approved Linux and Windows hosts. They must not access corporate production systems.
 
+The safe local Linux behavior test requires no remote host:
+
+```bash
+ansible-playbook -i localhost, -c local tests/integration/linux_role.yml
+```
+
+It verifies missing-service handling and explicit rejection of unsupported operations.
+
 For Linux:
 
 ```bash
