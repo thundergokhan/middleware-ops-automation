@@ -2,15 +2,15 @@
 - name: Validate requested Windows operation
   ansible.builtin.assert:
     that:
-      - operation == 'status'
-      - service_name is string
+      - windows_service_operation == 'status'
+      - windows_service_name is string
     fail_msg: >-
       Unsupported operation. The Windows service role supports only
       operation=status in the current MVP.
 
 - name: Discover Windows services
   ansible.windows.win_service_info:
-    name: "{{ service_name if service_name | length > 0 else omit }}"
+    name: "{{ windows_service_name if windows_service_name | length > 0 else omit }}"
   register: windows_service_info
 
 - name: Initialize Windows service discovery
@@ -42,23 +42,23 @@
       operating_system: >-
         {{ ansible_facts.os_family | default('Windows') }}
         {{ ansible_facts.os_name | default('') }}
-      requested_service: "{{ service_name | default('all', true) }}"
+      requested_service: "{{ windows_service_name | default('all', true) }}"
       current_status: >-
         {{
           windows_service_discovered[0].state
           if windows_service_discovered | length == 1
-          else ('not_found' if service_name | length > 0 else 'multiple')
+          else ('not_found' if windows_service_name | length > 0 else 'multiple')
         }}
-      operation: "{{ operation }}"
+      operation: "{{ windows_service_operation }}"
       result: >-
         {{
           'found'
-          if (service_name | length == 0 or windows_service_discovered | length > 0)
+          if (windows_service_name | length == 0 or windows_service_discovered | length > 0)
           else 'not_found'
         }}
       error_details: ""
-      target_environment: "{{ target_environment }}"
-      change_reference: "{{ change_reference }}"
+      target_environment: "{{ windows_service_target_environment }}"
+      change_reference: "{{ windows_service_change_reference }}"
       services: "{{ windows_service_discovered }}"
 
 - name: Publish Windows service discovery result

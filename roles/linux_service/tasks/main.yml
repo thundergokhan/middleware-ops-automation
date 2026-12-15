@@ -2,8 +2,8 @@
 - name: Validate requested Linux operation
   ansible.builtin.assert:
     that:
-      - operation == 'status'
-      - service_name is string
+      - linux_service_operation == 'status'
+      - linux_service_name is string
     fail_msg: >-
       Unsupported operation. The Linux service role supports only
       operation=status in the current MVP.
@@ -42,8 +42,8 @@
   loop_control:
     label: "{{ item.name }}"
   when:
-    - service_name | length > 0
-    - item.name in [service_name, service_name ~ '.service']
+    - linux_service_name | length > 0
+    - item.name in [linux_service_name, linux_service_name ~ '.service']
 
 - name: Build Linux service discovery result
   ansible.builtin.set_fact:
@@ -52,27 +52,27 @@
       operating_system: >-
         {{ ansible_facts.distribution | default(ansible_facts.system | default('unknown')) }}
         {{ ansible_facts.distribution_version | default('') }}
-      requested_service: "{{ service_name | default('all', true) }}"
+      requested_service: "{{ linux_service_name | default('all', true) }}"
       current_status: >-
         {{
           linux_service_requested_matches[0].state
           if linux_service_requested_matches | length == 1
-          else ('not_found' if service_name | length > 0 else 'multiple')
+          else ('not_found' if linux_service_name | length > 0 else 'multiple')
         }}
-      operation: "{{ operation }}"
+      operation: "{{ linux_service_operation }}"
       result: >-
         {{
           'found'
-          if (service_name | length == 0 or linux_service_requested_matches | length > 0)
+          if (linux_service_name | length == 0 or linux_service_requested_matches | length > 0)
           else 'not_found'
         }}
       error_details: ""
-      target_environment: "{{ target_environment }}"
-      change_reference: "{{ change_reference }}"
+      target_environment: "{{ linux_service_target_environment }}"
+      change_reference: "{{ linux_service_change_reference }}"
       services: >-
         {{
           linux_service_requested_matches
-          if service_name | length > 0
+          if linux_service_name | length > 0
           else linux_service_discovered
         }}
 

@@ -7,4 +7,4 @@
       ansible.windows.win_ping:
 
     - name: Collect Windows facts
-      ansible.windows.win_facts:
+      ansible.windows.setup:

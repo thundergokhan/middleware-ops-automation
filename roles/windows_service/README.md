@@ -4,7 +4,7 @@ Read-only Windows service discovery role.
 
 ## Behavior
 
-- Validates that `operation=status`.
+- Validates that `windows_service_operation=status`.
 - Uses `ansible.windows.win_service_info`.
 - Reports service name, display name, state, and startup mode where available.
 - Supports a single requested service or full discovery.

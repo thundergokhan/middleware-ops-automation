@@ -15,7 +15,7 @@ Read-only Linux service discovery role.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `operation` | `status` | Only supported value |
-| `service_name` | empty | Optional service name |
-| `target_environment` | `not-set` | Audit label |
-| `change_reference` | `not-set` | Audit label |
+| `linux_service_operation` | `status` | Only supported value |
+| `linux_service_name` | empty | Optional service name |
+| `linux_service_target_environment` | `not-set` | Audit label |
+| `linux_service_change_reference` | `not-set` | Audit label |

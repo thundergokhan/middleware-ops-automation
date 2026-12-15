@@ -1,6 +1,6 @@
 ---
-operation: status
-service_name: ""
-target_environment: not-set
-change_reference: not-set
-confirmation: not-set
+linux_service_operation: status
+linux_service_name: ""
+linux_service_target_environment: not-set
+linux_service_change_reference: not-set
+linux_service_confirmation: not-set

@@ -1,6 +1,6 @@
 ---
-operation: status
-service_name: ""
-target_environment: not-set
-change_reference: not-set
-confirmation: not-set
+windows_service_operation: status
+windows_service_name: ""
+windows_service_target_environment: not-set
+windows_service_change_reference: not-set
+windows_service_confirmation: not-set

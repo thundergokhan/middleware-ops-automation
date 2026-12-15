@@ -4,6 +4,7 @@
   gather_facts: false
   vars:
     validate_dzdo: false
+    linux_become_method: dzdo
   tasks:
     - name: Validate SSH connectivity
       ansible.builtin.ping:
@@ -16,6 +17,6 @@
         argv:
           - /bin/true
       become: true
-      become_method: dzdo
+      become_method: "{{ linux_become_method }}"
       changed_when: false
       when: validate_dzdo | bool

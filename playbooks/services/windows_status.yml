@@ -4,3 +4,9 @@
   gather_facts: true
   roles:
     - role: windows_service
+      vars:
+        windows_service_operation: "{{ operation | default('status') }}"
+        windows_service_name: "{{ service_name | default('') }}"
+        windows_service_target_environment: "{{ target_environment | default('not-set') }}"
+        windows_service_change_reference: "{{ change_reference | default('not-set') }}"
+        windows_service_confirmation: "{{ confirmation | default('not-set') }}"
