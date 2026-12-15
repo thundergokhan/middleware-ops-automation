@@ -1,0 +1,81 @@
+---
+- name: Validate requested Linux operation
+  ansible.builtin.assert:
+    that:
+      - operation == 'status'
+      - service_name is string
+    fail_msg: >-
+      Unsupported operation. The Linux service role supports only
+      operation=status in the current MVP.
+
+- name: Collect Linux service facts
+  ansible.builtin.service_facts:
+
+- name: Initialize discovered Linux services
+  ansible.builtin.set_fact:
+    linux_service_discovered: []
+    linux_service_requested_matches: []
+
+- name: Normalize discovered Linux services
+  ansible.builtin.set_fact:
+    linux_service_discovered: >-
+      {{
+        linux_service_discovered
+        + [
+          {
+            'name': item.key,
+            'display_name': item.value.name | default(item.key),
+            'state': item.value.state | default('unknown'),
+            'source': item.value.source | default('unknown'),
+            'status': item.value.status | default('unknown')
+          }
+        ]
+      }}
+  loop: "{{ ansible_facts.services | default({}) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Find requested Linux service
+  ansible.builtin.set_fact:
+    linux_service_requested_matches: "{{ linux_service_requested_matches + [item] }}"
+  loop: "{{ linux_service_discovered }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - service_name | length > 0
+    - item.name in [service_name, service_name ~ '.service']
+
+- name: Build Linux service discovery result
+  ansible.builtin.set_fact:
+    linux_service_result:
+      host_identifier: "{{ inventory_hostname }}"
+      operating_system: >-
+        {{ ansible_facts.distribution | default(ansible_facts.system | default('unknown')) }}
+        {{ ansible_facts.distribution_version | default('') }}
+      requested_service: "{{ service_name | default('all', true) }}"
+      current_status: >-
+        {{
+          linux_service_requested_matches[0].state
+          if linux_service_requested_matches | length == 1
+          else ('not_found' if service_name | length > 0 else 'multiple')
+        }}
+      operation: "{{ operation }}"
+      result: >-
+        {{
+          'found'
+          if (service_name | length == 0 or linux_service_requested_matches | length > 0)
+          else 'not_found'
+        }}
+      error_details: ""
+      target_environment: "{{ target_environment }}"
+      change_reference: "{{ change_reference }}"
+      services: >-
+        {{
+          linux_service_requested_matches
+          if service_name | length > 0
+          else linux_service_discovered
+        }}
+
+- name: Publish Linux service discovery result
+  ansible.builtin.debug:
+    var: linux_service_result

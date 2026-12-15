@@ -1,0 +1,21 @@
+# linux_service
+
+Read-only Linux service discovery role.
+
+## Behavior
+
+- Validates that `operation=status`.
+- Uses `ansible.builtin.service_facts`.
+- Reports discovered service names, states, sources, and statuses.
+- Supports a single requested service or full discovery.
+- Returns `not_found` without failing when a requested service does not exist.
+- Never changes service state.
+
+## Variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `operation` | `status` | Only supported value |
+| `service_name` | empty | Optional service name |
+| `target_environment` | `not-set` | Audit label |
+| `change_reference` | `not-set` | Audit label |

@@ -1,0 +1,6 @@
+---
+operation: status
+service_name: ""
+target_environment: not-set
+change_reference: not-set
+confirmation: not-set

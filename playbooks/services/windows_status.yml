@@ -1,0 +1,6 @@
+---
+- name: Discover Windows services
+  hosts: windows_servers
+  gather_facts: true
+  roles:
+    - role: windows_service

@@ -1,0 +1,10 @@
+.ansible/
+.cache/
+.pytest_cache/
+.vscode/
+*.retry
+*.vault
+*.log
+__pycache__/
+.env
+.DS_Store

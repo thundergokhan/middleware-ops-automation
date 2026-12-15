@@ -1,0 +1,66 @@
+---
+- name: Validate requested Windows operation
+  ansible.builtin.assert:
+    that:
+      - operation == 'status'
+      - service_name is string
+    fail_msg: >-
+      Unsupported operation. The Windows service role supports only
+      operation=status in the current MVP.
+
+- name: Discover Windows services
+  ansible.windows.win_service_info:
+    name: "{{ service_name if service_name | length > 0 else omit }}"
+  register: windows_service_info
+
+- name: Initialize Windows service discovery
+  ansible.builtin.set_fact:
+    windows_service_discovered: []
+
+- name: Normalize Windows service discovery
+  ansible.builtin.set_fact:
+    windows_service_discovered: >-
+      {{
+        windows_service_discovered
+        + [
+          {
+            'name': item.name,
+            'display_name': item.display_name | default(item.name),
+            'state': item.state | default('unknown'),
+            'start_mode': item.start_mode | default('unknown')
+          }
+        ]
+      }}
+  loop: "{{ windows_service_info.services | default([]) }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Build Windows service discovery result
+  ansible.builtin.set_fact:
+    windows_service_result:
+      host_identifier: "{{ inventory_hostname }}"
+      operating_system: >-
+        {{ ansible_facts.os_family | default('Windows') }}
+        {{ ansible_facts.os_name | default('') }}
+      requested_service: "{{ service_name | default('all', true) }}"
+      current_status: >-
+        {{
+          windows_service_discovered[0].state
+          if windows_service_discovered | length == 1
+          else ('not_found' if service_name | length > 0 else 'multiple')
+        }}
+      operation: "{{ operation }}"
+      result: >-
+        {{
+          'found'
+          if (service_name | length == 0 or windows_service_discovered | length > 0)
+          else 'not_found'
+        }}
+      error_details: ""
+      target_environment: "{{ target_environment }}"
+      change_reference: "{{ change_reference }}"
+      services: "{{ windows_service_discovered }}"
+
+- name: Publish Windows service discovery result
+  ansible.builtin.debug:
+    var: windows_service_result

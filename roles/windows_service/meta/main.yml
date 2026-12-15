@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  author: Gökhan Yıldırım
+  description: Read-only Windows service discovery through WinRM
+  license: Apache-2.0
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Windows
+      versions:
+        - all
+  galaxy_tags:
+    - windows
+    - middleware
+    - operations
+dependencies: []

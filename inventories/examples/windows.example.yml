@@ -1,0 +1,13 @@
+---
+all:
+  children:
+    windows_servers:
+      hosts:
+        example-windows-host:
+          ansible_host: example-windows-host.example
+          ansible_connection: winrm
+          ansible_user: example_operator
+          ansible_winrm_transport: ntlm
+          ansible_port: 5986
+          ansible_winrm_server_cert_validation: validate
+          target_environment: example

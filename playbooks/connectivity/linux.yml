@@ -1,0 +1,21 @@
+---
+- name: Validate Linux automation connectivity
+  hosts: linux_servers
+  gather_facts: false
+  vars:
+    validate_dzdo: false
+  tasks:
+    - name: Validate SSH connectivity
+      ansible.builtin.ping:
+
+    - name: Collect Linux facts
+      ansible.builtin.setup:
+
+    - name: Validate authorized dzdo privilege escalation
+      ansible.builtin.command:
+        argv:
+          - /bin/true
+      become: true
+      become_method: dzdo
+      changed_when: false
+      when: validate_dzdo | bool
